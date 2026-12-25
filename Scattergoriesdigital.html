@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en-AU"><head><meta charset="utf-8"><title>Scattergories – Classroom Edition</title>
+<meta name="claude:search" content="A classroom word game based on Scattergories. It rolls a random letter, shows a list of categories by difficulty (easy, medium, hard), runs a 3 minute countdown timer and keeps score for student groups. Bright, big-screen layout for a projector or smartboard.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#fff8ec;--card:#fff;--ink:#27304a;--mut:#69728f;--pri:#6c4cf1;--on:#fff;--pink:#ff6b6b;--ok:#13a06a;--line:#e6dfd0;--warn:#f5a623;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a2b;--card:#232846;--ink:#f1f3ff;--mut:#a3abcf;--pri:#9a85ff;--on:#14102e;--pink:#ff8585;--ok:#3ed598;--line:#363d66;--warn:#ffc04d}}
+:root[data-theme="dark"]{--bg:#171a2b;--card:#232846;--ink:#f1f3ff;--mut:#a3abcf;--pri:#9a85ff;--on:#14102e;--pink:#ff8585;--ok:#3ed598;--line:#363d66;--warn:#ffc04d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;line-height:1.35}
+main{max-width:1200px;margin:0 auto;padding:14px}
+h1{margin:0;font-size:clamp(22px,4vw,34px)}h2{margin:0 0 8px;font-size:18px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 14px;cursor:pointer;font-weight:700}
+button:hover{border-color:var(--pri)}button.p{background:var(--pri);color:var(--on);border-color:var(--pri)}
+button.on{background:var(--pri);color:var(--on);border-color:var(--pri)}
+select,input,textarea{background:var(--bg);border:2px solid var(--line);border-radius:10px;padding:6px 8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:6px 0}.row label{font-weight:700;min-width:90px}
+.chips{display:flex;flex-wrap:wrap;gap:5px}.chips button{width:36px;padding:5px 0;font-size:15px}.chips button:not(.on){opacity:.45}
+details>summary{cursor:pointer;font-weight:800;font-size:18px}
+.play{display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:14px}
+@media(max-width:760px){.play{grid-template-columns:1fr}}
+.letter{font-size:clamp(110px,20vw,190px);font-weight:900;line-height:1;text-align:center;color:var(--pri);margin:4px 0}
+.letter.spin{color:var(--mut)}
+.used{text-align:center;color:var(--mut);font-size:14px;min-height:20px}
+.time{font-size:clamp(56px,9vw,86px);font-weight:900;text-align:center;font-variant-numeric:tabular-nums;margin-top:10px}
+.time.w{color:var(--warn)}.time.d{color:var(--pink)}
+.bar{height:12px;background:var(--bg);border-radius:8px;overflow:hidden;border:2px solid var(--line)}.bar i{display:block;height:100%;width:100%;background:var(--ok);transition:width .3s linear}
+.btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+.cats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;align-content:start}
+@media(max-width:560px){.cats{grid-template-columns:1fr}}
+.cat{display:flex;align-items:center;gap:10px;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:8px 10px;font-size:clamp(16px,2vw,22px);font-weight:700}
+.cat b{background:var(--pri);color:var(--on);border-radius:50%;min-width:30px;height:30px;display:grid;place-items:center;font-size:15px}
+.cat span{flex:1}.cat button{padding:2px 8px;border:0;background:none;font-size:18px;color:var(--mut)}
+.over{display:none;text-align:center;font-size:clamp(26px,5vw,44px);font-weight:900;color:var(--pink);padding:10px}
+.over.s{display:block}
+.team{display:grid;grid-template-columns:auto 1fr auto auto auto;gap:8px;align-items:center;margin:6px 0}.dot{width:18px;height:18px;border-radius:50%;display:inline-block}
+.hist{border-collapse:collapse;margin-top:10px;font-size:14px;width:100%}.hist th,.hist td{border:1px solid var(--line);padding:4px 8px;text-align:center}.hist th{background:var(--bg)}
+.team input{min-width:0;font-weight:700}.sc{display:flex;align-items:center;gap:6px}.sc output{min-width:28px;text-align:center;font-weight:900;font-size:20px}
+.tot{font-size:22px;font-weight:900;color:var(--ok);min-width:56px;text-align:right}
+.rules li{margin:4px 0}.hd{color:var(--mut);font-size:13px}
+</style></head><body><main>
+<header><h1>🎲 Scattergories <small style="font-size:.5em;color:var(--mut)">Classroom Edition</small></h1>
+<div class="btns" style="margin:0"><button id="fs">⛶ Full screen</button></div></header>
+
+<details class="card" id="setup" open><summary>⚙️ Game setup</summary>
+<div class="row"><label>Difficulty</label><div id="lvl" class="btns" style="margin:0"></div></div>
+<div class="row"><label>Categories</label><select id="src"></select>
+<select id="num"></select><span class="hd">tap ↻ on any category to swap it</span></div>
+<div class="row"><label>Timer</label><select id="secs"></select></div>
+<div class="row" style="align-items:start"><label>Letters in play</label><div class="chips" id="chips"></div></div>
+<div class="row" style="align-items:start"><label>Your own categories</label><textarea id="mine" rows="3" cols="34" placeholder="One category per line"></textarea><button id="saveMine">Save</button></div>
+</details>
+
+<div class="card play">
+<div>
+<div class="letter" id="letter">?</div><div class="used" id="used"></div>
+<div class="btns"><button class="p" id="roll">🎲 Roll letter</button><button id="shuf">🔀 New categories</button></div>
+<div class="time" id="time">3:00</div><div class="bar"><i id="fill"></i></div>
+<div class="btns"><button class="p" id="go">▶ Start</button><button id="rst">↺ Reset</button><button id="add">+30 s</button></div>
+</div>
+<div><div class="over" id="over">⏰ Time’s up – pens down!</div><div class="cats" id="cats"></div></div>
+</div>
+
+<div class="card"><h2>🏆 Group scores <span class="hd" id="rnd"></span></h2>
+<div class="row"><label>Groups</label><select id="nt"></select><button id="bank" class="p">Bank round scores</button><button id="undo">↶ Undo last round</button><button id="clr">Clear scores</button></div>
+<div id="teams"></div></div>
+
+<div class="card rules"><h2>📋 Rules</h2><ol>
+<li>Write one answer for each category. Every answer must start with the letter.</li>
+<li>Your group scores <b>1 point</b> if no other group has the same answer.</li>
+<li>If another group wrote the same answer, <b>nobody</b> scores for it.</li>
+<li>You can’t use the same word twice in one round.</li>
+<li>Pens down when the timer ends. <span class="hd">(Press Space to start or pause the timer.)</span></li></ol></div>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+const L=(n,l,c)=>({n,l,c:c.split('|')});
+const LISTS=[
+L('Easy starter',1,'A boy’s name|A girl’s name|Animals|Foods|Colours|Toys and games|Sports|Clothes|Things at school|Things with wheels|TV shows or movies|Things that are cold'),
+L('Aussie faves',1,'Australian animals|Things at the beach|Aussie towns or cities|Things in a lunchbox|Things at a BBQ|Sports played in Australia|Things at the pool|Things in the bush|Aussie food or snacks|Things on a school oval|Things in a school bag|Things at a playground'),
+L('Animals',1,'Pets|Farm animals|Zoo animals|Birds|Sea creatures|Bugs and insects|Baby animals|Fast animals|Dinosaurs|Animals with tails|Animals that swim|Things at the zoo'),
+L('Food and treats',1,'Snacks|Lollies and chocolates|Ice-cream flavours|Things in a fridge|Things that are sweet|Sandwich fillings|Vegetables|Drinks|Breakfast foods|Party food|Pizza toppings|Cakes and biscuits'),
+L('School life',1,'Things in a classroom|Things in a pencil case|School subjects|Playground equipment|Things in a library|Things you do at recess|Things in a school bag|Things on a school oval|Types of books|Things that are loud|Things you can read|Things you can draw'),
+L('Classic',2,'A boy’s name|Australian towns or cities|Things that are cold|School subjects|Sports and games|Things that are round|Types of drinks|Musical instruments|Things at a playground|Four-legged animals|Jobs and occupations|Fruits and vegetables'),
+L('Aussie life',2,'Aussie animals|Things at the beach|Things in a school bag|Aussie foods or snacks|Things at a backyard BBQ|Things in a lunchbox|Australian places and landmarks|Things on a school oval|Things in the bush|Lollies and chocolates|Things at a swimming pool|Sports teams'),
+L('Books and screens',2,'Kids’ movies|TV shows or cartoons|Book characters|Video games|Superheroes and villains|Singers or bands|Board or card games|Book titles|Magical creatures|Famous athletes|Song titles|Disney or Pixar characters'),
+L('Animals and nature',2,'Birds|Ocean creatures|Insects and creepy crawlies|Trees, plants and flowers|Farm animals|Things in the sky|Reptiles and frogs|Camping gear|Things in a garden|Weather words|Pets|Things at the zoo'),
+L('Around the house',2,'A girl’s name|Things in a kitchen|Clothes and shoes|Furniture|Colours and shades|Things around the house|Tools in a shed|Things in a pencil case|Things in a bathroom|Things in a bedroom|Things you plug in|Things in a backyard'),
+L('Yummy and fun',2,'Ice-cream flavours|Breakfast foods|Toys and games|Things that are sweet|Cakes and biscuits|Sandwich fillings|Pizza toppings|Birthday party foods|Things at a birthday party|Hobbies and after-school activities|Things at a carnival or show|Things that are green'),
+L('World and space',2,'Countries|Ways to travel|Things in outer space|Things at an airport|Capital cities|Dinosaurs and prehistoric animals|Things on a map|Holidays and celebrations|Oceans, rivers and lakes|Things in a museum|Foods from around the world|Languages'),
+L('Silly and tricky',2,'Excuses for not doing homework|Things that are sticky|Things that smell stinky|Things you put in the bin|Things that are soft|Things that are super fast|Things that melt|Things that are super sticky|Things you shouldn’t touch|Words with double letters|Things that bounce|Funny nicknames'),
+L('Sports and outdoors',2,'Sports|Sports equipment|Things at a sports field|Famous athletes|Water activities|Things on a bike|Things at a park|Things you wear to play sport|Sports teams|Things at a camp|Things in a tent|Things you do on holidays'),
+L('Brain stretch',3,'Capital cities|Languages|Famous scientists or inventors|Things in a science lab|Rivers, lakes or mountains|Countries in Asia or Europe|Things made of metal|Things you can fold|Parts of the human body|Verbs (action words)|Adjectives (describing words)|Famous people from history'),
+L('Think fast',3,'Famous Australians|Things found underground|Things in a hospital|Things that make noise|Things that are heavy|Things made of glass|Things that are hot|Jobs that need training|Words with double letters|Things in a museum|Things you can break|Things with buttons'),
+L('Tricky twists',3,'Things that are both hot and cold|Things you’d find in a castle|Things that can be sharp|Things that start with a vowel sound|Things with stripes or spots|Things that have a shell|Things you wear on your head|Things found in a desert|Things that can be rolled|Things that are transparent|Things that have wings|Things you do with your hands'),
+L('Home and family',1,'Family members and relatives|Things in a bedroom|Things in a lounge room|Things you cook with|Things in a toolbox|Things in a bathroom|Chores|Things in a garage|Things on a table|Things that are cosy|Things you sleep with|Things in a kitchen'),
+L('Fun and games',1,'Playground games|Board games|Card games|Things at a carnival|Things at a birthday party|Toys|Things at the park|Things you do on a rainy day|Things in a toy box|Hobbies|Things that are fun|Things at a sleepover'),
+L('Colours and shapes',1,'Red things|Blue things|Green things|Yellow things|Orange things|Pink things|Purple things|Black things|White things|Things that are round|Things that are square|Things with stars'),
+L('Science and nature',2,'Things in a science lab|Planets, moons or stars|Things that grow|Things that are alive|Rocks and minerals|Things that float|Things that sink|Things that need electricity|Things in the rainforest|Things in the ocean|Things in a cave|Things that are magnetic'),
+L('Music and art',2,'Musical instruments|Singers or bands|Song titles|Things in an art room|Famous artists|Colours and shades|Things you can paint|Dance styles|Things in a theatre|Things that make a sound|Things you can sing|Things you can draw'),
+L('Weather and seasons',2,'Weather words|Things you wear in winter|Things you wear in summer|Things at a summer picnic|Things in the sky|Things that are wet|Things that are hot|Things that are cold|Natural disasters|Things that freeze|Things that blow in the wind|Things you do on a sunny day'),
+L('Jobs and places',2,'Jobs and occupations|Places in a town|Shops and stores|Places in a school|Things in a hospital|Things at a bank|Things at a supermarket|Emergency services|Things at a farm|Things at a train station|Things in an office|Places to visit on holiday'),
+L('Word wizard',3,'Words with double letters|Compound words|Action words (verbs)|Describing words (adjectives)|Words about feelings|Words that mean “big”|Words that mean “small”|Words you hear in a classroom|Words that can be nouns or verbs|Words with silent letters|Words with two syllables|Words that are also names'),
+L('Around the world',3,'Countries|Capital cities|Languages|Famous landmarks|Rivers or lakes|Mountains or volcanoes|Islands|Foods from around the world|Animals from other continents|Things you pay with|Cities in Australia or the world|Things in a travel bag'),
+L('Famous and fabulous',3,'Famous Australians|Famous athletes|Famous scientists or inventors|Famous authors or book characters|Famous explorers|Cartoon or movie villains|Superheroes|Famous artists or musicians|Famous landmarks|Historic events or periods|Famous animals (real or fictional)|Famous duos or teams')];
+const NAMES=['','Easy','Medium','Hard'];
+const LET={1:'ABCDEFGHIJKLMNOPRSTW',2:'ABCDEFGHIJKLMNOPRSTUVWY',3:'ABCDEFGHIJKLMNOPRSTUVWYZ'};
+const NUM={1:8,2:10,3:12};
+let S={lvl:2,src:'mix',n:10,secs:180,left:180,let:new Set(LET[2]),used:[],cats:[],mine:[],teams:[],rnd:1,run:false,end:0,tm:null};
+const st={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const pool=()=>{const lv=S.lvl==1?[1]:S.lvl==2?[1,2]:[2,3];return[...new Set(LISTS.filter(l=>lv.includes(l.l)).flatMap(l=>l.c).concat(S.mine))]};
+function newCats(){
+ if(S.src!=='mix'){S.cats=[...LISTS[+S.src].c].slice(0,S.n)}else S.cats=shuf(pool()).slice(0,S.n);
+ drawCats()}
+function drawCats(){$('#cats').innerHTML=S.cats.map((c,i)=>`<div class="cat"><b>${i+1}</b><span>${c.replace(/</g,'&lt;')}</span><button data-i="${i}" title="Swap this category">↻</button></div>`).join('')}
+$('#cats').onclick=e=>{const i=e.target.dataset.i;if(i==null)return;const o=shuf(pool().filter(c=>!S.cats.includes(c)));if(o.length){S.cats[i]=o[0];drawCats()}};
+function setLvl(l,keep){S.lvl=l;if(!keep){S.let=new Set(LET[l]);S.n=NUM[l]}
+ document.querySelectorAll('#lvl button').forEach(b=>b.classList.toggle('on',+b.dataset.l===l));
+ $('#num').value=S.n;drawChips();newCats()}
+function drawChips(){$('#chips').innerHTML='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c=>`<button data-c="${c}" class="${S.let.has(c)?'on':''}">${c}</button>`).join('')}
+$('#chips').onclick=e=>{const c=e.target.dataset.c;if(!c)return;S.let.has(c)?S.let.delete(c):S.let.add(c);drawChips()};
+// setup controls
+$('#lvl').innerHTML=[1,2,3].map(l=>`<button data-l="${l}">${['🟢','🟡','🔴'][l-1]} ${NAMES[l]}</button>`).join('');
+$('#lvl').onclick=e=>{if(e.target.dataset.l){setLvl(+e.target.dataset.l);}};
+$('#src').innerHTML='<option value="mix">🔀 Random mix for this difficulty</option>'+[1,2,3].map(l=>`<optgroup label="${NAMES[l]} lists">`+LISTS.map((x,i)=>x.l==l?`<option value="${i}">${x.n}</option>`:'').join('')+'</optgroup>').join('');
+$('#src').onchange=e=>{S.src=e.target.value;newCats()};
+$('#num').innerHTML=[6,8,10,12].map(n=>`<option value="${n}">${n} categories</option>`).join('');
+$('#num').onchange=e=>{S.n=+e.target.value;newCats()};
+$('#secs').innerHTML=[60,90,120,150,180,240,300].map(s=>`<option value="${s}">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</option>`).join('');
+$('#secs').value=180;$('#secs').onchange=e=>{S.secs=+e.target.value;reset()};
+$('#mine').value=(st.get('sg_mine')||[]).join('\n');S.mine=st.get('sg_mine')||[];
+$('#saveMine').onclick=()=>{S.mine=$('#mine').value.split('\n').map(x=>x.trim()).filter(Boolean);st.set('sg_mine',S.mine);newCats()};
+$('#shuf').onclick=newCats;
+// letter
+let spin;
+$('#roll').onclick=()=>{if(spin)return;let a=[...S.let].filter(c=>!S.used.includes(c));if(!a.length){S.used=[];a=[...S.let]}if(!a.length)return;
+ const pick=a[Math.random()*a.length|0],all=[...S.let];let n=0;$('#letter').classList.add('spin');
+ spin=setInterval(()=>{$('#letter').textContent=all[Math.random()*all.length|0];if(++n>14){clearInterval(spin);spin=0;$('#letter').textContent=pick;$('#letter').classList.remove('spin');S.used.push(pick);$('#used').textContent='Already used: '+S.used.join(' ')}},80)};
+// timer
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+let ac;const beep=(n)=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;const t=ac.currentTime+i*.35;g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.start(t);o.stop(t+.3)}}catch(e){}};
+function draw(){const t=$('#time');t.textContent=fmt(S.left);t.className='time'+(S.left<=10?' d':S.left<=30?' w':'');$('#fill').style.width=Math.max(0,S.left/S.secs*100)+'%'}
+function stop(){clearInterval(S.tm);S.run=false;$('#go').textContent='▶ Start'}
+function reset(){stop();S.left=S.secs;$('#over').classList.remove('s');draw()}
+function go(){if(S.run){S.left=Math.max(0,Math.ceil((S.end-Date.now())/1000));stop();draw();return}
+ beep(0);if(S.left<=0)S.left=S.secs;$('#over').classList.remove('s');S.end=Date.now()+S.left*1000;S.run=true;$('#go').textContent='⏸ Pause';
+ S.tm=setInterval(()=>{S.left=Math.max(0,Math.ceil((S.end-Date.now())/1000));draw();if(S.left<=0){stop();$('#over').classList.add('s');beep(3)}},250)}
+$('#go').onclick=go;$('#rst').onclick=reset;
+$('#add').onclick=()=>{if(S.run)S.end+=30000;S.left+=30;S.secs=Math.max(S.secs,S.left);draw()};
+document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();go()}});
+$('#fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+// scores
+$('#nt').innerHTML=[2,3,4,5,6,7,8,9,10,11,12].map(n=>`<option value="${n}">${n} groups</option>`).join('');
+const COL=['#6c4cf1','#ff6b6b','#13a06a','#f5a623','#2aa5d6','#d94fb5','#8a6d3b','#5c6b7a','#e67e22','#16a085','#c0392b','#7f8c8d'];
+function loadTeams(n){const o=st.get('sg_teams')||[];S.teams=Array.from({length:n},(_,i)=>o[i]||{name:'Group '+(i+1),r:0,t:0})}
+function saveTeams(){st.set('sg_teams',S.teams);st.set('sg_hist',S.hist);st.set('sg_n',S.teams.length)}
+function hist(){if(!S.hist.length)return'';const e=s=>s.replace(/</g,'&lt;');return`<div style="overflow-x:auto"><table class="hist"><tr><th>Round</th>${S.teams.map((t,i)=>`<th style="border-bottom:4px solid ${COL[i]}">${e(t.name)}</th>`).join('')}</tr>${S.hist.map((r,k)=>`<tr><td>${k+1}</td>${S.teams.map((_,i)=>`<td>${r[i]??'–'}</td>`).join('')}</tr>`).join('')}</table></div>`}
+function drawTeams(){const mx=Math.max(...S.teams.map(t=>t.t));$('#rnd').textContent='· Round '+S.rnd;$('#teams').innerHTML=S.teams.map((t,i)=>`<div class="team"><i class="dot" style="background:${COL[i]}"></i><input data-n="${i}" value="${t.name.replace(/"/g,'&quot;')}" aria-label="Group name">
+<div class="sc"><button data-d="${i}" data-v="-1">−</button><output>${t.r}</output><button data-d="${i}" data-v="1">+</button></div><span class="hd">this round</span><div class="tot">${t.t}${mx>0&&t.t==mx?' 👑':''}</div></div>`).join('')+hist()}
+$('#teams').onclick=e=>{const i=e.target.dataset.d;if(i==null)return;S.teams[i].r=Math.max(0,S.teams[i].r+ +e.target.dataset.v);saveTeams();drawTeams()};
+$('#teams').oninput=e=>{if(e.target.dataset.n!=null){S.teams[e.target.dataset.n].name=e.target.value;saveTeams()}};
+$('#nt').onchange=e=>{loadTeams(+e.target.value);saveTeams();drawTeams()};
+$('#bank').onclick=()=>{S.hist.push(S.teams.map(t=>t.r));S.teams.forEach(t=>{t.t+=t.r;t.r=0});S.rnd=S.hist.length+1;saveTeams();drawTeams()};
+$('#undo').onclick=()=>{const r=S.hist.pop();if(!r)return;S.teams.forEach((t,i)=>t.t-=r[i]||0);S.rnd=S.hist.length+1;saveTeams();drawTeams()};
+$('#clr').onclick=()=>{if(S.teams.some(t=>t.t||t.r)&&!confirmClr){confirmClr=1;$('#clr').textContent='Tap again to clear';setTimeout(()=>{confirmClr=0;$('#clr').textContent='Clear scores'},3000);return}confirmClr=0;$('#clr').textContent='Clear scores';S.teams.forEach(t=>{t.r=0;t.t=0});S.hist=[];S.rnd=1;saveTeams();drawTeams()};
+let confirmClr=0;
+S.hist=st.get('sg_hist')||[];S.rnd=S.hist.length+1;const n0=st.get('sg_n')||4;loadTeams(n0);$('#nt').value=n0;drawTeams();
+setLvl(2);draw();
+</script></body></html>
